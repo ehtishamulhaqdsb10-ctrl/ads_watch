@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block title %}Watch Ads{% endblock %}
+{% block content %}
+<div class="card animated-border">
+    <h2 class="text-xl font-bold mb-2"><i class="fas fa-eye text-purple-500"></i> Watch Ads</h2>
+    
+    {% if user_packages %}
+        <select id="packageSelect" class="w-full p-2 border rounded-lg mb-3" onchange="changePackage()">
+            {% for up in user_packages %}
+                <option value="{{ up.id }}" {% if up.id == current_package.id %}selected{% endif %}>
+                    {{ up.package.name }} - {{ up.package.daily_ads }} ads/day
+                </option>
+            {% endfor %}
+        </select>
+        
+        <div class="bg-gray-100 p-3 rounded-lg mb-3">
+            <p>Today: <span id="watchedCount">{{ watched_today }}</span> / {{ total_ads_today }} ads watched</p>
+            <div class="w-full bg-gray-300 rounded-full h-2 mt-1">
+                <div class="bg-green-500 h-2 rounded-full" style="width: {% widthratio watched_today total_ads_today 100 %}%"></div>
+            </div>
+            <p class="text-sm mt-2">Remaining: {{ remaining_ads }} ads</p>
+        </div>
+        
+        {% if remaining_ads > 0 and next_ad %}
+            <div id="adContainer" class="text-center">
+                {% if next_ad.image %}
+                    <img src="{{ next_ad.image.url }}" class="mx-auto rounded-lg max-h-48 mb-3" alt="{{ next_ad.title }}">
+                {% else %}
+                    <div class="bg-gray-200 h-48 flex items-center justify-center rounded-lg mb-3">
+                        <i class="fas fa-ad fa-4x text-gray-400"></i>
+                    </div>
+                {% endif %}
+                <h3 class="font-bold">{{ next_ad.title }}</h3>
+                <button onclick="watchAd()" class="capsule mt-3" style="background: linear-gradient(135deg, #11998e, #38ef7d); color: white;">
+                    <i class="fas fa-play"></i> Watch Ad
+                </button>
+            </div>
+            <div id="adFrame" style="display: none;"></div>
+        {% elif remaining_ads == 0 %}
+            <div class="text-center p-4 bg-green-100 rounded-lg">
+                <i class="fas fa-check-circle text-green-500 text-4xl"></i>
+                <p class="mt-2">You've completed all ads for today!</p>
+                <p class="text-sm">Come back tomorrow for more earnings.</p>
+            </div>
+        {% else %}
+            <p class="text-red-500">No ads available for this package. Contact admin.</p>
+        {% endif %}
+        
+        <p class="text-xs text-gray-500 text-center mt-3">
+            <i class="fas fa-clock"></i> Next reset: <span id="resetCountdown">--:--:--</span>
+        </p>
+    {% else %}
+        <div class="text-center p-4">
+            <i class="fas fa-box-open text-4xl text-gray-400"></i>
+            <p class="mt-2">You don't have any active packages.</p>
+            <a href="{% url 'dashboard' %}" class="capsule mt-3 inline-block" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
+                Buy a Plan
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+let currentPackageId = {{ current_package.id }};
+
+function changePackage() {
+    let packageId = document.getElementById('packageSelect').value;
+    window.location.href = `/ads/?package_id=${packageId}`;
+}
+
+function updateResetCountdown() {
+    let now = new Date();
+    let midnight = new Date();
+    midnight.setHours(24, 0, 0, 0);
+    let diff = midnight - now;
+    if (diff < 0) diff = 0;
+    let hours = Math.floor(diff / 3600000);
+    let mins = Math.floor((diff % 3600000) / 60000);
+    let secs = Math.floor((diff % 60000) / 1000);
+    document.getElementById('resetCountdown').innerText = `${hours}h ${mins}m ${secs}s`;
+}
+setInterval(updateResetCountdown, 1000);
+updateResetCountdown();
+
+function watchAd() {
+    fetch('/ajax/watch-ad/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCSRFToken(),
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        credentials: 'same-origin',
+        body: `package_id=${currentPackageId}`
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            let adContainer = document.getElementById('adContainer');
+            let adFrame = document.getElementById('adFrame');
+            adContainer.style.display = 'none';
+            adFrame.style.display = 'block';
+            
+            let imageHtml = data.ad_image ? `<img src="${data.ad_image}" class="mx-auto rounded-lg max-h-48 mb-3">` : '<div class="bg-gray-200 h-48 flex items-center justify-center rounded-lg mb-3"><i class="fas fa-ad fa-4x text-gray-400"></i></div>';
+            
+            let externalLinkHtml = '';
+            if (data.ad_external_url) {
+                externalLinkHtml = `<a href="${data.ad_external_url}" target="_blank" class="capsule mt-2" style="background: #4facfe; color: white;" onclick="completeAd(${data.ad_id}); return true;">
+                                        <i class="fas fa-external-link-alt"></i> Visit Ad
+                                    </a>`;
+            }
+            
+            adFrame.innerHTML = `
+                <div class="text-center p-4 border rounded-lg">
+                    ${imageHtml}
+                    <h3>${data.ad_title}</h3>
+                    ${externalLinkHtml}
+                    <button onclick="completeAd(${data.ad_id})" class="capsule mt-2" style="background: #11998e; color: white;">
+                        <i class="fas fa-check-circle"></i> I've Watched The Ad
+                    </button>
+                </div>
+            `;
+        } else {
+            alert(data.message);
+        }
+    })
+    .catch(err => console.error('Error:', err));
+}
+
+function completeAd(adId) {
+    fetch('/ajax/complete-ad/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCSRFToken(),
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        credentials: 'same-origin',
+        body: `package_id=${currentPackageId}&ad_id=${adId}`
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            alert(`🎉 Earned ${data.earned} PKR! New balance: ${data.new_balance} PKR`);
+            location.reload();
+        } else {
+            alert(data.message);
+        }
+    })
+    .catch(err => console.error('Error:', err));
+}
+</script>
+{% endblock %}

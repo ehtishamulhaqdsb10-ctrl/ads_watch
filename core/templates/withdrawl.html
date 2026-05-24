@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Withdraw{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Minimum Withdrawal: {{ site_settings.min_withdrawal }} PKR</h2>
+    <p>Processing time: {{ site_settings.withdrawal_time }}</p>
+    <p>Fee: {{ site_settings.withdrawal_fee }}%</p>
+</div>
+<div class="card mt-4">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="capsule bg-red-600 text-white">Request Withdrawal</button>
+    </form>
+</div>
+{% endblock %}

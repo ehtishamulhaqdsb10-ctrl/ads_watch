@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Withdraw{% endblock %}
+{% block content %}
+<div class="card animated-border">
+    <h2 class="text-xl font-bold mb-2"><i class="fas fa-download text-red-500"></i> Withdrawal</h2>
+    <div class="bg-yellow-50 p-3 rounded-lg mb-3">
+        <p><i class="fas fa-info-circle"></i> Minimum Withdrawal: {{ site_settings.min_withdrawal }} PKR</p>
+        <p><i class="fas fa-clock"></i> Processing time: {{ site_settings.withdrawal_time }}</p>
+        <p><i class="fas fa-percent"></i> Fee: {{ site_settings.withdrawal_fee }}%</p>
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="capsule w-full justify-center mt-3" style="background: linear-gradient(135deg, #eb3349, #f45c43); color: white;">
+            <i class="fas fa-paper-plane"></i> Request Withdrawal
+        </button>
+    </form>
+</div>
+{% endblock %}

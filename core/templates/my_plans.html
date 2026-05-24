@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}My Plans{% endblock %}
+{% block content %}
+<div class="card">
+    <h2 class="text-xl font-bold mb-3"><i class="fas fa-box-open text-purple-500"></i> My Active Packages</h2>
+    {% if user_packages %}
+        {% for up in user_packages %}
+            <div class="border rounded-xl p-3 mb-3 animated-border">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h3 class="font-bold">{{ up.package.name }}</h3>
+                        <p class="text-sm">Price: {{ up.package.price }} PKR</p>
+                        <p class="text-xs text-gray-500">Expires: {{ up.expires_at|date:"d M Y" }}</p>
+                        <p class="text-xs">Ads watched today: {{ up.ads_watched_today }} / {{ up.package.daily_ads }}</p>
+                    </div>
+                    <a href="{% url 'ads_watch' %}?package_id={{ up.id }}" class="capsule" style="background: linear-gradient(135deg, #11998e, #38ef7d); color: white;">
+                        <i class="fas fa-play"></i> Watch
+                    </a>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p class="text-gray-500">You have no active packages. <a href="{% url 'dashboard' %}" class="text-blue-500">Buy a plan</a></p>
+    {% endif %}
+</div>
+{% endblock %}

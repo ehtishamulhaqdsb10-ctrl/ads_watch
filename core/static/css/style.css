@@ -1,0 +1,128 @@
+/* Custom styles beyond Tailwind */
+.animated-border {
+    position: relative;
+    background: white;
+    border-radius: 1.5rem;
+    overflow: hidden;
+}
+.animated-border::before {
+    content: '';
+    position: absolute;
+    top: -2px; left: -2px; right: -2px; bottom: -2px;
+    background: linear-gradient(45deg, #ff0080, #ff8c00, #40e0d0, #ff0080);
+    background-size: 300% 300%;
+    border-radius: 1.5rem;
+    z-index: -1;
+    animation: borderMove 4s ease infinite;
+}
+@keyframes borderMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+.capsule {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+.capsule:hover {
+    transform: scale(1.02);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.bottom-nav a {
+    text-decoration: none;
+}
+body {
+    background: linear-gradient(135deg, #FFD1DC, #FFB6C1);
+    min-height: 100vh;
+}
+.card {
+    background: white;
+    border-radius: 1.5rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+}
+
+/* Custom styles */
+.animated-border {
+    position: relative;
+    background: white;
+    border-radius: 1.5rem;
+    overflow: hidden;
+}
+.animated-border::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(45deg, #ff0080, #ff8c00, #40e0d0, #ff0080);
+    background-size: 300% 300%;
+    border-radius: 1.5rem;
+    z-index: -1;
+    animation: borderMove 4s ease infinite;
+}
+@keyframes borderMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+.capsule {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    padding: 0.6rem 1.2rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+}
+.capsule:hover {
+    transform: scale(1.03);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+}
+.bottom-nav .capsule {
+    padding: 0.6rem;
+    border-radius: 9999px;
+}
+body {
+    background: linear-gradient(135deg, #FF69B4, #FFB6C1);
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+.card {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 1.5rem;
+    padding: 1.2rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
+}
+input, select, textarea {
+    border-radius: 9999px !important;
+    padding: 0.6rem 1rem !important;
+    border: 1px solid #e2e8f0 !important;
+    width: 100%;
+}
+button {
+    cursor: pointer;
+}
+.avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: white;
+}

@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Transaction History{% endblock %}
+{% block content %}
+<div class="card">
+    <h2 class="text-xl font-bold mb-2">Withdrawal History</h2>
+    <ul>
+        {% for w in withdrawals %}
+            <li class="border-b py-1">{{ w.created_at|date:"d M Y" }} - {{ w.amount }} PKR - {{ w.status }}</li>
+        {% empty %}<li>No withdrawals</li>{% endfor %}
+    </ul>
+</div>
+<div class="card mt-4">
+    <h2 class="text-xl font-bold mb-2">Deposit History</h2>
+    <ul>
+        {% for d in deposits %}
+            <li class="border-b py-1">{{ d.created_at|date:"d M Y" }} - {{ d.amount }} PKR - {{ d.status }}</li>
+        {% empty %}<li>No deposits</li>{% endfor %}
+    </ul>
+</div>
+{% endblock %}

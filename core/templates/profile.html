@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="card text-center">
+    <div class="avatar mx-auto mb-3">
+        <i class="fas fa-robot text-3xl"></i>
+    </div>
+    <h2 class="text-xl font-bold">{{ user.username }}</h2>
+    <p class="text-gray-600">{{ user.email }}</p>
+    <hr class="my-3">
+    <div class="text-left">
+        <p><i class="fas fa-wallet text-green-500"></i> <strong>Balance:</strong> {{ balance }} PKR</p>
+        <p><i class="fas fa-link text-blue-500"></i> <strong>Referral Link:</strong></p>
+        <div class="bg-gray-100 p-2 rounded-lg text-sm break-all">{{ invite_link }}</div>
+        <button onclick="copyReferralLink()" class="capsule mt-2 w-full justify-center" style="background: linear-gradient(135deg, #4facfe, #00f2fe); color: white;">
+            <i class="fas fa-copy"></i> Copy Link
+        </button>
+    </div>
+</div>
+<script>
+function copyReferralLink() {
+    const link = "{{ invite_link }}";
+    navigator.clipboard.writeText(link);
+    alert('Referral link copied!');
+}
+</script>
+{% endblock %}

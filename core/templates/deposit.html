@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Deposit{% endblock %}
+{% block content %}
+<div class="card animated-border">
+    <h2 class="text-xl font-bold">Admin Account Details</h2>
+    <div class="mt-2 space-y-1 text-sm">
+        <p><i class="fab fa-easypaisa"></i> Easypaisa: {{ site_settings.easypaisa_account }} ({{ site_settings.easypaisa_name }})</p>
+        <p><i class="fas fa-mobile-alt"></i> JazzCash: {{ site_settings.jazzcash_account }} ({{ site_settings.jazzcash_name }})</p>
+        <p><i class="fas fa-university"></i> Bank: {{ site_settings.bank_name }} - {{ site_settings.bank_account }} ({{ site_settings.bank_account_name }})</p>
+    </div>
+</div>
+<div class="card mt-4">
+    <h3>Submit Deposit Request</h3>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="capsule bg-blue-600 text-white mt-2">Submit</button>
+    </form>
+</div>
+{% endblock %}

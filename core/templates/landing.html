@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Welcome | AdsWatch{% endblock %}
+{% block content %}
+<div class="text-center mb-6 animate-pulse">
+    <h1 class="text-3xl font-bold text-white drop-shadow">✨ Earn Money Watching Ads ✨</h1>
+    <p class="text-white mt-2">Join now and start earning daily</p>
+</div>
+
+<!-- Admin custom image card -->
+<div class="card animated-border mb-6 p-0 overflow-hidden">
+    {% if site_settings.landing_image %}
+        <img src="{{ site_settings.landing_image.url }}" class="w-full h-48 object-cover" alt="Banner">
+    {% else %}
+        <div class="bg-gray-200 h-48 flex items-center justify-center text-gray-500">Admin Banner Here</div>
+    {% endif %}
+</div>
+
+<div class="flex justify-center gap-4 mb-8">
+    <a href="{% url 'register' %}" class="capsule bg-pink-600 text-white text-lg px-6 py-3 shadow-lg"><i class="fas fa-user-plus"></i> Register</a>
+    <a href="{% url 'login' %}" class="capsule bg-indigo-600 text-white text-lg px-6 py-3 shadow-lg"><i class="fas fa-sign-in-alt"></i> Login</a>
+</div>
+
+<!-- Stats cards (editable by admin) -->
+<div class="grid grid-cols-2 gap-3 mb-6">
+    <div class="card text-center"><i class="fas fa-users text-2xl text-pink-500"></i><div class="font-bold text-xl">{{ total_users }}</div><div>Users Joined</div></div>
+    <div class="card text-center"><i class="fas fa-money-bill-wave text-2xl text-green-500"></i><div class="font-bold text-xl">{{ total_withdrawn }} PKR</div><div>Withdrawals Paid</div></div>
+    <div class="card text-center"><i class="fas fa-eye text-2xl text-blue-500"></i><div class="font-bold text-xl">{{ total_ads_watched }}</div><div>Ads Watched</div></div>
+    <div class="card text-center"><i class="fas fa-gem text-2xl text-yellow-500"></i><div class="font-bold text-xl">{{ active_plans }}</div><div>Active Plans</div></div>
+</div>
+
+<div class="card">
+    <h2 class="font-bold text-lg mb-2">How It Works</h2>
+    <ul class="list-disc pl-5 space-y-1">
+        <li>Buy a package (e.g., 500 PKR for 10 ads/day)</li>
+        <li>Watch the same 10 ads every day</li>
+        <li>Earn money per ad</li>
+        <li>Withdraw anytime after minimum limit</li>
+    </ul>
+</div>
+{% endblock %}

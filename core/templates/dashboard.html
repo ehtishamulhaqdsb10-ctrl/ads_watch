@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<!-- Card 1 -->
+<div class="card animated-border">
+    <div class="flex justify-between items-center">
+        <div>
+            <div class="text-gray-500 text-sm">Account Balance</div>
+            <div class="text-3xl font-bold text-pink-600">{{ balance }} PKR</div>
+        </div>
+        <div class="avatar">
+            <i class="fas fa-robot"></i>
+        </div>
+    </div>
+    <div class="text-sm text-gray-500 mt-1">Good Evening, User: {{ user.username }}</div>
+    <div class="text-xs text-gray-400">Ref By : {% if user.packages.first.referred_by %}{{ user.packages.first.referred_by.username }}{% else %}No upliner{% endif %}</div>
+
+    <!-- Stats row with icons (total investment, withdraw, profit, today earn, pending deposit, pending withdraw) -->
+    <div class="grid grid-cols-2 gap-3 my-3 text-center">
+        <div>
+            <i class="fas fa-chart-line text-blue-500 text-xl"></i>
+            <div class="font-bold">{{ total_deposit }} PKR</div>
+            <div class="text-xs text-gray-500">Total Investment</div>
+        </div>
+        <div>
+            <i class="fas fa-hand-holding-usd text-green-500 text-xl"></i>
+            <div class="font-bold">{{ total_withdrawal }} PKR</div>
+            <div class="text-xs text-gray-500">Total Withdraw</div>
+        </div>
+        <div>
+            <i class="fas fa-chart-simple text-purple-500 text-xl"></i>
+            <div class="font-bold">{{ total_profit|default:"0.00" }} PKR</div>
+            <div class="text-xs text-gray-500">Total Profit</div>
+        </div>
+        <div>
+            <i class="fas fa-calendar-day text-orange-500 text-xl"></i>
+            <div class="font-bold">{{ today_earn }} PKR</div>
+            <div class="text-xs text-gray-500">Today Earn</div>
+        </div>
+        <div>
+            <i class="fas fa-hourglass-half text-yellow-500 text-xl"></i>
+            <div class="font-bold">{{ pending_deposit|default:"0" }}</div>
+            <div class="text-xs text-gray-500">Pending Deposit</div>
+        </div>
+        <div>
+            <i class="fas fa-clock text-red-500 text-xl"></i>
+            <div class="font-bold">{{ pending_withdraw }}</div>
+            <div class="text-xs text-gray-500">Pending Withdraw</div>
+        </div>
+    </div>
+    <!-- (Three capsules at the bottom have been removed) -->
+</div>
+
+<!-- Card 2 – SERVICES (restored 8‑icon grid with text, working links, admin conditional) -->
+<div class="card animated-border">
+    <h2 class="font-bold text-lg mb-3"><i class="fas fa-cogs text-purple-500"></i> SERVICES</h2>
+    <div class="grid grid-cols-4 gap-3 text-center">
+        <a href="{% url 'deposit' %}" class="flex flex-col items-center">
+            <div class="capsule w-12 h-12 flex items-center justify-center" style="background: linear-gradient(135deg, #11998e, #38ef7d); color: white;">
+                <i class="fas fa-upload fa-lg"></i>
+            </div>
+            <span class="text-xs mt-1">Deposit</span>
+        </a>
+        <a href="{% url 'withdrawal' %}" class="flex flex-col items-center">
+            <div class="capsule w-12 h-12 flex items-center justify-center" style="background: linear-gradient(135deg, #eb3349, #f45c43); color: white;">
+                <i class="fas fa-download fa-lg"></i>
+            </div>
+            <span class="text-xs mt-1">Withdraw</span>
+        </a>
+        <a href="{% url 'commissions' %}" class="flex flex-col items-center">
+            <div class="capsule w-12 h-12 flex items-center justify-center" style="background: linear-gradient(135deg, #f093fb, #f5576c); color: white;">
+                <i class="fas fa-percent fa-lg"></i>
+            </div>
+            <span class="text-xs mt-1">Commission</span>
+        </a>
+        <a href="{% url 'transactions' %}" class="flex flex-col items-center">
+            <div class="capsule w-12 h-12 flex items-center justify-center" style="background: linear-gradient(135deg, #4facfe, #00f2fe); color: white;">
+                <i class="fas fa-exchange-alt fa-lg"></i>
+            </div>
+            <span class="text-xs mt-1">Transaction</span>
+        </a>
+        {% if user.is_superuser or user.is_staff %}
+        <a href="/admin/" class="flex flex-col items-center">
+            <div class="capsule w-12 h-12 flex items-center justify-center" style="background: linear-gradient(135deg, #fa709a, #fee140); color: white;">
+                <i class="fas fa-user-shield fa-lg"></i>
+            </div>
+            <span class="text-xs mt-1">Admin</span>
+        </a>
+        {% endif %}
+        <a href="{% url 'contact' %}" class="flex flex-col items-center">
+            <div class="capsule w-12 h-12 flex items-center justify-center" style="background: linear-gradient(135deg, #25d366, #128C7E); color: white;">
+                <i class="fab fa-whatsapp fa-lg"></i>
+            </div>
+            <span class="text-xs mt-1">Group Join</span>
+        </a>
+        <a href="{% url 'ads_watch' %}" class="flex flex-col items-center">
+            <div class="capsule w-12 h-12 flex items-center justify-center" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
+                <i class="fas fa-eye fa-lg"></i>
+            </div>
+            <span class="text-xs mt-1">Ads Watch</span>
+        </a>
+        <a href="#" onclick="copyReferralLink()" class="flex flex-col items-center">
+            <div class="capsule w-12 h-12 flex items-center justify-center" style="background: linear-gradient(135deg, #f43b47, #453a94); color: white;">
+                <i class="fas fa-user-plus fa-lg"></i>
+            </div>
+            <span class="text-xs mt-1">Invite</span>
+        </a>
+    </div>
+</div>
+
+<!-- Card 3 – Today's Task Limit + Next Task Time -->
+<div class="card animated-border">
+    <div class="mb-3">
+        <div class="font-semibold"><i class="fas fa-tasks text-purple-500"></i> Today's Task Limit</div>
+        <div class="w-full bg-gray-200 rounded-full h-4 mt-1">
+            <div class="bg-pink-500 h-4 rounded-full" style="width: 0%" id="taskProgress"></div>
+        </div>
+        <div class="text-sm mt-1" id="taskCount">0 / 0 ads watched</div>
+    </div>
+    <div>
+        <div class="font-semibold"><i class="fas fa-clock text-blue-500"></i> Next Task Time</div>
+        <div class="text-xl font-mono" id="countdown">--:--:--</div>
+    </div>
+</div>
+
+<!-- Investment Plans – Beautiful gradient cards -->
+<div class="card">
+    <h2 class="font-bold text-lg mb-3"><i class="fas fa-gem text-yellow-500"></i> Investment Plans</h2>
+    <div id="packagesContainer" class="space-y-3">
+        <p class="text-gray-500">Loading packages...</p>
+    </div>
+</div>
+
+<script>
+function copyReferralLink() {
+    const link = "{{ invite_link }}";
+    navigator.clipboard.writeText(link);
+    alert('Referral link copied: ' + link);
+}
+
+function updateCountdown() {
+    let now = new Date();
+    let midnight = new Date();
+    midnight.setHours(24, 0, 0, 0);
+    let diff = midnight - now;
+    if (diff < 0) diff = 0;
+    let hours = Math.floor(diff / 3600000);
+    let mins = Math.floor((diff % 3600000) / 60000);
+    let secs = Math.floor((diff % 60000) / 1000);
+    document.getElementById('countdown').innerText = `${hours}h ${mins}m ${secs}s`;
+}
+setInterval(updateCountdown, 1000);
+updateCountdown();
+
+function updateTaskProgress() {
+    fetch('/api/task-progress/')
+        .then(res => res.json())
+        .then(data => {
+            if (data.total_ads > 0) {
+                const percent = (data.watched / data.total_ads) * 100;
+                document.getElementById('taskProgress').style.width = percent + '%';
+                document.getElementById('taskCount').innerText = `${data.watched} / ${data.total_ads} ads watched`;
+            } else {
+                document.getElementById('taskCount').innerText = `0 / 0 ads watched`;
+            }
+        });
+}
+updateTaskProgress();
+
+function buyPlan(packageId) {
+    fetch(`/buy-plan/${packageId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCSRFToken(),
+            'Content-Type': 'application/json'
+        },
+        credentials: 'same-origin'
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert(data.message);
+        if (data.success) location.reload();
+        else if (data.message.includes('Insufficient')) window.location.href = '/deposit/';
+    })
+    .catch(err => console.error('Error:', err));
+}
+
+fetch('/api/packages/')
+    .then(res => res.json())
+    .then(packages => {
+        let html = '';
+        packages.forEach(pkg => {
+            const gradients = [
+                'linear-gradient(135deg, #667eea, #764ba2)',
+                'linear-gradient(135deg, #f093fb, #f5576c)',
+                'linear-gradient(135deg, #4facfe, #00f2fe)',
+                'linear-gradient(135deg, #43e97b, #38f9d7)',
+                'linear-gradient(135deg, #fa709a, #fee140)',
+                'linear-gradient(135deg, #30cfd0, #330867)'
+            ];
+            const gradient = gradients[pkg.id % gradients.length];
+            html += `
+                <div class="rounded-xl p-4 text-white" style="background: ${gradient}; box-shadow: 0 10px 20px rgba(0,0,0,0.2);">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="font-bold text-xl">${pkg.name}</h3>
+                            <p class="text-3xl font-bold mt-1">${pkg.price} PKR</p>
+                            ${pkg.withdrawal_min ? `<p class="text-sm opacity-90 mt-1">Min Withdraw: ${pkg.withdrawal_min} PKR | Max: ${pkg.withdrawal_max} PKR</p>` : ''}
+                        </div>
+                        <button onclick="buyPlan(${pkg.id})" class="bg-white text-gray-800 font-bold py-2 px-4 rounded-full hover:shadow-lg transition">
+                            Buy
+                        </button>
+                    </div>
+                    <div class="mt-3 text-sm opacity-90">
+                        <i class="fas fa-calendar-alt"></i> Validity: ${pkg.duration_days} Days<br>
+                        <i class="fas fa-eye"></i> ${pkg.daily_ads} Ads/day<br>
+                        ${pkg.referral_bonus ? `<i class="fas fa-gift"></i> Referral Bonus: ${pkg.referral_bonus}%` : ''}
+                    </div>
+                    ${pkg.earning_details ? `<div class="mt-2 text-xs opacity-80"><i class="fas fa-info-circle"></i> ${pkg.earning_details}</div>` : ''}
+                </div>
+            `;
+        });
+        if (packages.length === 0) html = '<p class="text-gray-500">No packages available. Admin will add soon.</p>';
+        document.getElementById('packagesContainer').innerHTML = html;
+    });
+</script>
+
+<!-- Popup after login/register -->
+{% if request.session.show_welcome_popup %}
+<script>
+    window.addEventListener('load', function() {
+        let settings = {
+            whatsapp: "{{ site_settings.whatsapp_group_link|default:'#' }}",
+            min_withdraw: "{{ site_settings.min_withdrawal|default:'500' }}",
+            time: "{{ site_settings.withdrawal_time|default:'24-48 hours' }}",
+            fee: "{{ site_settings.withdrawal_fee|default:'0' }}"
+        };
+        let html = `<div class="modal-overlay" id="welcomePopup"><div class="modal-content"><h3 class="font-bold text-lg mb-2"><i class="fas fa-gift text-pink-500"></i> Welcome!</h3><p><i class="fas fa-money-bill-wave"></i> Min Withdrawal: ${settings.min_withdraw} PKR</p><p><i class="fas fa-clock"></i> Time: ${settings.time}</p><p><i class="fas fa-percent"></i> Fee: ${settings.fee}%</p><a href="${settings.whatsapp}" target="_blank" class="capsule w-full justify-center mt-3" style="background: #25d366; color: white;"><i class="fab fa-whatsapp"></i> Join WhatsApp Group</a><button onclick="document.getElementById('welcomePopup').remove()" class="capsule w-full justify-center mt-2" style="background: #6c757d; color: white;">Close</button></div></div>`;
+        document.body.insertAdjacentHTML('beforeend', html);
+        fetch('/clear-popup-flag/');
+    });
+</script>
+{% endif %}
+{% endblock %}
